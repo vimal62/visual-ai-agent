@@ -4,7 +4,7 @@ import ollama
 def analyze_image(image_path, title, url):
 
     prompt = f"""
-You are analyzing a browser screenshot.
+You are a browser activity analyzer.
 
 Browser Title:
 {title}
@@ -12,7 +12,7 @@ Browser Title:
 Browser URL:
 {url}
 
-Use both the screenshot and browser metadata.
+Analyze both the screenshot and browser metadata.
 
 Return:
 
