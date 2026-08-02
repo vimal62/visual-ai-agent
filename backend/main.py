@@ -1,8 +1,10 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 import base64
-from datetime import datetime
 from pathlib import Path
+from datetime import datetime
+
+from vision import analyze_image
 
 app = FastAPI()
 
@@ -16,27 +18,54 @@ class Screenshot(BaseModel):
     image: str
 
 
+@app.get("/")
+def home():
+    return {
+        "message": "Visual AI Backend Running 🚀"
+    }
+
+
+@app.get("/health")
+def health():
+    return {
+        "status": "OK"
+    }
+
+
 @app.post("/activity")
 def activity(data: Screenshot):
 
+    # Remove Base64 header
     image_data = data.image.split(",")[1]
 
+    # Decode image
     image_bytes = base64.b64decode(image_data)
 
+    # Create filename
     filename = datetime.now().strftime("%Y%m%d_%H%M%S") + ".png"
 
     filepath = UPLOAD_DIR / filename
 
+    # Save image
     with open(filepath, "wb") as file:
         file.write(image_bytes)
+
+    # AI Analysis
+    summary = analyze_image(
+    str(filepath),
+    data.title,
+    data.url
+)
 
     print("\n========== Activity ==========")
     print("Title :", data.title)
     print("URL   :", data.url)
     print("Saved :", filepath)
-    print("==============================")
+    print("AI Summary :", summary)
+    print("==============================\n")
 
     return {
-        "message": "Screenshot Saved",
-        "filename": filename
+        "message": "Screenshot Saved Successfully",
+        "filename": filename,
+        "summary": summary
     }

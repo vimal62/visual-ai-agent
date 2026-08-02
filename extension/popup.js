@@ -9,7 +9,7 @@ document.getElementById("getTab").addEventListener("click", async () => {
 
     chrome.tabs.captureVisibleTab(null, { format: "png" }, async (image) => {
 
-        await fetch("http://127.0.0.1:8000/activity", {
+        const response = await fetch("http://127.0.0.1:8000/activity", {
 
             method: "POST",
 
@@ -20,17 +20,19 @@ document.getElementById("getTab").addEventListener("click", async () => {
             body: JSON.stringify({
 
                 title: tab.title,
-
                 url: tab.url,
-
                 image: image
 
             })
 
         });
 
-        document.getElementById("result").innerHTML =
-            "Screenshot Sent Successfully ✅";
+        const result = await response.json();
+
+        document.getElementById("result").innerHTML = `
+            <h3>AI Summary</h3>
+            ${result.summary}
+        `;
 
     });
 
